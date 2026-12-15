@@ -1,0 +1,8 @@
+Package: com.brunintech.qcyos7
+Name: QCYOS7
+Version: 0.6.0
+Architecture: iphoneos-arm
+Description: Unofficial companion app for QCY MeloBuds Pro (iOS 7)
+Maintainer: brunintech
+Author: brunintech
+Section: Utilities

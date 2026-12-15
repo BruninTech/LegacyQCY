@@ -1,0 +1,27 @@
+# Theos / build artifacts
+.theos/
+packages/
+obj/
+*.deb
+compile_commands.json
+local.mk
+
+# App logs, crash reports, and device backups
+*.log
+ble-scan-log.txt
+startup-trace.log
+qcy-backup.*
+*.ips
+*.crash
+
+# Python / tooling caches
+__pycache__/
+*.pyc
+
+# OS / editor machine-specific files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
