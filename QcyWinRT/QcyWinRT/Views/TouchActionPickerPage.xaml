@@ -1,0 +1,105 @@
+<Page
+    x:Class="QcyWinRT.Views.TouchActionPickerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Background="{StaticResource HeaderBackgroundBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Content="&#x2190; Cancel"
+                        Style="{StaticResource HeaderActionButtonStyle}"
+                        Margin="0,0,14,0"
+                        Click="CancelButton_Click" />
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="SlotTitleText"
+                               Text="Touch Slot"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource PrimaryTextBrush}" />
+                    <TextBlock Text="Select Action (0x00&#x2013;0x06)"
+                               FontSize="12"
+                               Foreground="{StaticResource MutedTextBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Actions List -->
+        <ScrollViewer Grid.Row="1">
+            <Border Padding="24,20">
+            <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                <TextBlock Text="ALLOWED MUSIC-MODE ACTIONS (0x00&#x2013;0x06)" Style="{StaticResource SectionHeaderStyle}" />
+                <Border Style="{StaticResource CardBorderStyle}" Padding="8">
+                    <ListView x:Name="ActionsListView"
+                              SelectionMode="None"
+                              IsItemClickEnabled="True"
+                              ScrollViewer.VerticalScrollMode="Disabled"
+                              ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                              ItemClick="ActionsListView_ItemClick">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Margin" Value="0,2" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#F9F9FB"
+                                        BorderBrush="{StaticResource RowDividerBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="14,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding DisplayName}"
+                                                   FontSize="15"
+                                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding HexCode}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="13"
+                                                   Foreground="{StaticResource MutedTextBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="12,0,10,0" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding CheckMark}"
+                                                   FontSize="16"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+                <TextBlock x:Name="FooterHelpText"
+                           Text="Selecting an action writes bare 2 bytes to A001/000D and reads back the 20-byte table."
+                           Style="{StaticResource SectionFooterStyle}" />
+            </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</Page>

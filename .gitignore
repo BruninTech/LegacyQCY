@@ -25,3 +25,15 @@ __pycache__/
 *.swp
 *.swo
 *~
+
+# Visual Studio / .NET / WinRT build artifacts
+bin/
+AppPackages/
+BundleArtifacts/
+.vs/
+*.pfx
+*.cer
+*.appx
+*.appxsym
+*.suo
+*.user

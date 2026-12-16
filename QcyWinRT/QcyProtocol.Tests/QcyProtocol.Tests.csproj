@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>5</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\QcyWinRT\Protocol\QcyProtocolConstants.cs" Link="Protocol\QcyProtocolConstants.cs" />
+    <Compile Include="..\QcyWinRT\Protocol\QcyFrameCodec.cs" Link="Protocol\QcyFrameCodec.cs" />
+    <Compile Include="..\QcyWinRT\Protocol\QcyModels.cs" Link="Protocol\QcyModels.cs" />
+    <Compile Include="..\QcyWinRT\Protocol\QcyEqPresets.cs" Link="Protocol\QcyEqPresets.cs" />
+    <Compile Include="..\QcyWinRT\Protocol\QcyTouchControls.cs" Link="Protocol\QcyTouchControls.cs" />
+    <Compile Include="..\QcyWinRT\Protocol\QcyBackupSnapshot.cs" Link="Protocol\QcyBackupSnapshot.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,187 @@
+<Page
+    x:Class="QcyWinRT.Views.DevicePickerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Header -->
+        <Border Grid.Row="0"
+                Background="{StaticResource HeaderBackgroundBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="24,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="QCY Earbuds"
+                               FontSize="26"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource PrimaryTextBrush}" />
+                    <TextBlock Text="Windows RT 8.1 Store Client (MeloBuds Pro)"
+                               FontSize="13"
+                               Foreground="{StaticResource MutedTextBrush}" />
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        x:Name="LogButton"
+                        Content="Log"
+                        Style="{StaticResource HeaderActionButtonStyle}"
+                        Margin="0,0,10,0"
+                        Click="LogButton_Click" />
+
+                <Button Grid.Column="2"
+                        x:Name="RefreshButton"
+                        Content="Refresh"
+                        Style="{StaticResource HeaderActionButtonStyle}"
+                        Click="RefreshButton_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Body -->
+        <ScrollViewer Grid.Row="1">
+            <Border Padding="24,20">
+            <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
+
+                <!-- Windows 8.1 Pairing Instruction Banner -->
+                <Border Background="{StaticResource WarningBackgroundBrush}"
+                        BorderBrush="{StaticResource WarningBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Windows RT 8.1 Bluetooth Pairing Required"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   Margin="0,0,0,4" />
+                        <TextBlock TextWrapping="Wrap"
+                                   FontSize="13"
+                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                   Text="Windows 8.1 does not support unpaired BLE scanning. Please pair your QCY MeloBuds Pro first in PC Settings -&gt; PC and devices -&gt; Bluetooth, then tap Refresh below." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Status Card -->
+                <TextBlock Text="BLUETOOTH STATUS" Style="{StaticResource SectionHeaderStyle}" />
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock x:Name="StatusTitleText"
+                                       Text="Paired GATT Discovery (Service A001)"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource PrimaryTextBrush}" />
+                            <TextBlock x:Name="StatusDetailText"
+                                       Text="Checking paired devices..."
+                                       FontSize="13"
+                                       Foreground="{StaticResource MutedTextBrush}"
+                                       Margin="0,4,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ProgressRing x:Name="RefreshingRing"
+                                      Grid.Column="1"
+                                      Width="28"
+                                      Height="28"
+                                      IsActive="False"
+                                      VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Paired Devices List -->
+                <TextBlock Text="PAIRED QCY EARBUDS (SERVICE A001)" Style="{StaticResource SectionHeaderStyle}" />
+                <Border Style="{StaticResource CardBorderStyle}" Padding="8">
+                    <StackPanel>
+                        <ListView x:Name="DevicesListView"
+                                  SelectionMode="None"
+                                  IsItemClickEnabled="True"
+                                  ScrollViewer.VerticalScrollMode="Disabled"
+                                  ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  ItemClick="DevicesListView_ItemClick">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Margin" Value="0,2" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#F9F9FB"
+                                            BorderBrush="{StaticResource RowDividerBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="14,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="16"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource PrimaryTextBrush}" />
+                                                <TextBlock Text="{Binding DisplaySubtitle}"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource MutedTextBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="&#x203A;"
+                                                       FontSize="24"
+                                                       Foreground="{StaticResource MutedTextBrush}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="12,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+
+                        <!-- Empty State -->
+                        <Border x:Name="EmptyStatePanel"
+                                Visibility="Collapsed"
+                                Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="No paired QCY earbuds exposing service A001 were found."
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="1. Open PC Settings -&gt; PC and devices -&gt; Bluetooth and pair QCY MeloBuds Pro.&#x0a;2. Take the earbuds out of the case so BLE GATT is awake.&#x0a;3. Tap Refresh Paired Devices."
+                                           FontSize="13"
+                                           Foreground="{StaticResource MutedTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,14" />
+                                <Button Content="Refresh Paired Devices"
+                                        Style="{StaticResource TouchButtonStyle}"
+                                        HorizontalAlignment="Left"
+                                        HorizontalContentAlignment="Center"
+                                        Click="RefreshButton_Click" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="Queried via DeviceInformation.FindAllAsync(GattDeviceService.GetDeviceSelectorFromUuid(A001)). Services 7033 and A002 are checked for diagnostics in the Log."
+                           Style="{StaticResource SectionFooterStyle}" />
+
+            </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</Page>

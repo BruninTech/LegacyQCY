@@ -1,0 +1,83 @@
+<Page
+    x:Class="QcyWinRT.Views.LogPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Background="{StaticResource HeaderBackgroundBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Content="&#x2190; Back"
+                        Style="{StaticResource HeaderActionButtonStyle}"
+                        Margin="0,0,14,0"
+                        Click="BackButton_Click" />
+
+                <TextBlock Grid.Column="1"
+                           Text="BLE &amp; Protocol Log"
+                           FontSize="22"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource PrimaryTextBrush}"
+                           VerticalAlignment="Center" />
+
+                <Button Grid.Column="2"
+                        x:Name="CopyButton"
+                        Content="Copy"
+                        Style="{StaticResource HeaderActionButtonStyle}"
+                        Margin="10,0,10,0"
+                        Click="CopyButton_Click" />
+
+                <Button Grid.Column="3"
+                        x:Name="ClearButton"
+                        Content="Clear"
+                        Style="{StaticResource HeaderActionButtonStyle}"
+                        Click="ClearButton_Click" />
+            </Grid>
+        </Border>
+
+        <!-- LocalFolder Path Info -->
+        <Border Grid.Row="1"
+                Background="#F9F9FB"
+                BorderBrush="{StaticResource RowDividerBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="20,10">
+            <TextBlock x:Name="PathsInfoText"
+                       Text="Persisted in LocalFolder: ble-scan-log.txt"
+                       FontSize="12"
+                       FontFamily="Consolas"
+                       Foreground="{StaticResource MutedTextBrush}"
+                       TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Scrollable Log Output -->
+        <TextBox Grid.Row="2"
+                 x:Name="LogTextBox"
+                 IsReadOnly="True"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 FontFamily="Consolas"
+                 FontSize="12"
+                 Background="#FFFFFF"
+                 Foreground="#1F1F1F"
+                 BorderThickness="0"
+                 Padding="16" />
+    </Grid>
+</Page>

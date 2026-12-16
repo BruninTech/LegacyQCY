@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/2010/manifest"
+         xmlns:m2="http://schemas.microsoft.com/appx/2013/manifest">
+
+  <Identity Name="com.brunintech.qcywinrt"
+            Publisher="CN=brunintech"
+            Version="0.6.0.0" />
+
+  <Properties>
+    <DisplayName>QCY Buds</DisplayName>
+    <PublisherDisplayName>brunintech</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Prerequisites>
+    <OSMinVersion>6.3.0</OSMinVersion>
+    <OSMaxVersionTested>6.3.0</OSMaxVersionTested>
+  </Prerequisites>
+
+  <Resources>
+    <Resource Language="x-generate" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App"
+                 Executable="$targetnametoken$.exe"
+                 EntryPoint="QcyWinRT.App">
+      <m2:VisualElements DisplayName="QCY Buds"
+                         Square150x150Logo="Assets\Logo.png"
+                         Square30x30Logo="Assets\SmallLogo.png"
+                         Description="Unofficial Windows RT 8.1 BLE companion app for QCY MeloBuds Pro"
+                         ForegroundText="light"
+                         BackgroundColor="#007AFF">
+        <m2:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#007AFF" />
+      </m2:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <m2:DeviceCapability Name="bluetooth.genericAttributeProfile">
+      <m2:Device Id="any">
+        <m2:Function Type="serviceId:0000a001-0000-1000-8000-00805f9b34fb" />
+        <m2:Function Type="serviceId:00007033-0000-1000-8000-00805f9b34fb" />
+        <m2:Function Type="serviceId:0000a002-0000-1000-8000-00805f9b34fb" />
+      </m2:Device>
+    </m2:DeviceCapability>
+  </Capabilities>
+</Package>
