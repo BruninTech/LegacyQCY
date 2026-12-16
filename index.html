@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>LegacyQCY Web — MeloBuds Pro Web Bluetooth Client</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="protocol.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <div class="brand-title-row">
+          <h1>LegacyQCY Web</h1>
+          <span class="pill-tag">MeloBuds Pro · 0xA001</span>
+        </div>
+        <p class="subtitle">
+          Unofficial static Web Bluetooth companion client. Sends raw BLE commands directly to your earbuds — use at your own risk.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle-btn" class="btn btn-ghost">Theme: Auto</button>
+      </div>
+    </header>
+
+    <section id="compat-banner" class="alert-banner" role="alert" hidden>
+      <div class="alert-title">Web Bluetooth Unavailable</div>
+      <p id="compat-message" class="alert-body"></p>
+      <p class="alert-hint">
+        Supported browsers: Chrome, Edge, Brave, or Opera over HTTPS on desktop/Android, or <strong>Bluefy</strong> on iOS.
+      </p>
+    </section>
+
+    <main class="grid-layout">
+      <!-- Connection, Battery, Firmware & Backup Guard -->
+      <section class="card card-wide" aria-labelledby="conn-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="conn-heading">Device &amp; Status</h2>
+            <p class="card-subtitle">
+              <span id="device-name">No device connected</span> · <span id="connection-status">Disconnected</span>
+            </p>
+          </div>
+          <span id="connection-badge" class="badge badge-muted">Disconnected</span>
+        </div>
+
+        <div class="conn-controls">
+          <div class="btn-group">
+            <button type="button" id="connect-btn" class="btn btn-primary">Connect QCY Earbuds</button>
+            <button type="button" id="disconnect-btn" class="btn btn-secondary" disabled>Disconnect</button>
+            <button type="button" id="refresh-btn" class="btn btn-ghost" disabled>Refresh State</button>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="show-all-devices">
+            <span>Show all BLE devices (fallback if device name doesn't start with <code>QCY</code>)</span>
+          </label>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="battery-grid" aria-label="Battery levels">
+            <div class="metric-tile">
+              <span class="metric-label">Left Earbud</span>
+              <strong id="battery-left" class="metric-value">--</strong>
+              <div class="bar-track"><div id="battery-left-bar" class="bar-fill"></div></div>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Right Earbud</span>
+              <strong id="battery-right" class="metric-value">--</strong>
+              <div class="bar-track"><div id="battery-right-bar" class="bar-fill"></div></div>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">Charging Case</span>
+              <strong id="battery-case" class="metric-value">--</strong>
+              <div class="bar-track"><div id="battery-case-bar" class="bar-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="firmware-box">
+            <div class="metric-tile">
+              <span class="metric-label">Firmware (L / R)</span>
+              <div class="fw-pair">
+                <span>L: <strong id="fw-left">--</strong></span>
+                <span>R: <strong id="fw-right">--</strong></span>
+              </div>
+              <span class="metric-note">Char <code>0x0007</code> · Battery <code>0x0008</code></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="backup-bar">
+          <div class="backup-info">
+            <span id="backup-badge" class="badge badge-warn">Backup Pending</span>
+            <span id="backup-summary" class="backup-text">
+              Connect to read and lock initial 000B + 000D baseline before enabling EQ/Touch writes.
+            </span>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="download-backup-json-btn" class="btn btn-ghost btn-sm" disabled>
+              Download Backup (.json)
+            </button>
+            <button type="button" id="download-backup-txt-btn" class="btn btn-ghost btn-sm" disabled>
+              Download Backup (.txt)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Noise Control -->
+      <section class="card" aria-labelledby="anc-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="anc-heading">Noise Control</h2>
+            <p class="card-subtitle">Status: <strong id="anc-status">--</strong></p>
+          </div>
+          <span class="code-chip">0x17 / 0x28</span>
+        </div>
+
+        <div id="anc-buttons" class="anc-grid">
+          <button type="button" class="anc-btn" data-anc-mode="anc" disabled>
+            <span class="anc-title">ANC (Adaptive)</span>
+            <span class="anc-meta">01 05 00</span>
+          </button>
+          <button type="button" class="anc-btn" data-anc-mode="transparency" disabled>
+            <span class="anc-title">Transparency</span>
+            <span class="anc-meta">03 02 00</span>
+          </button>
+          <button type="button" class="anc-btn" data-anc-mode="off" disabled>
+            <span class="anc-title">Off (Normal)</span>
+            <span class="anc-meta">02 00 00</span>
+          </button>
+        </div>
+
+        <p class="card-footnote">
+          Mode updates only after the earbuds confirm <code>0x28 = 0x01</code> on <code>0x1002</code> (10s watchdog re-reads <code>0x1002</code> on echo-only timeout).
+        </p>
+      </section>
+
+      <!-- EQ Presets -->
+      <section class="card" aria-labelledby="eq-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="eq-heading">EQ Presets</h2>
+            <p class="card-subtitle">Profile: <strong id="eq-status">Waiting for backup</strong></p>
+          </div>
+          <span class="code-chip">0x22 · 147B</span>
+        </div>
+
+        <p id="eq-guard-hint" class="guard-hint">
+          Locked until initial <code>0x000B</code> and <code>0x000D</code> backup is saved.
+        </p>
+
+        <div id="eq-presets-grid" class="presets-grid"></div>
+
+        <p class="card-footnote">
+          Sends exact 147-byte unsplit frame on <code>0x1001</code>. <code>0x000B</code> does not track active preset, so the browser remembers the last sent preset locally.
+        </p>
+      </section>
+
+      <!-- Touch Controls -->
+      <section class="card card-wide" aria-labelledby="touch-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="touch-heading">Touch Controls (Music Mode)</h2>
+            <p class="card-subtitle">Status: <strong id="touch-status">--</strong></p>
+          </div>
+          <div class="btn-group">
+            <span class="code-chip">0x000D</span>
+            <button type="button" id="restore-backup-btn" class="btn btn-secondary btn-sm" disabled>
+              Restore Backup
+            </button>
+          </div>
+        </div>
+
+        <p id="touch-guard-hint" class="guard-hint">
+          Locked until initial <code>0x000B</code> and <code>0x000D</code> backup is saved.
+        </p>
+
+        <div id="touch-rows" class="touch-grid"></div>
+
+        <div class="raw-table-box">
+          <span class="raw-label">20-byte 0x000D table:</span>
+          <code id="touch-raw-hex" class="raw-hex">--</code>
+        </div>
+
+        <p class="card-footnote">
+          Only music-mode slots <code>0x01</code>–<code>0x06</code> and actions <code>0x00</code>–<code>0x06</code> can be written (<code>0x07</code>, <code>0x0B</code>, and slots <code>0x07</code>–<code>0x08</code> are omitted). Each write waits ~300ms and reads back the 20-byte table to verify.
+        </p>
+      </section>
+
+      <!-- Collapsible BLE / Protocol Log -->
+      <section class="card card-wide">
+        <details id="log-details">
+          <summary class="log-summary">
+            <span class="log-summary-left">
+              <strong>BLE &amp; Protocol Log</strong>
+              <span id="log-count-badge" class="badge badge-muted">0</span>
+            </span>
+            <span class="log-actions">
+              <button type="button" id="copy-log-btn" class="btn btn-ghost btn-sm">Copy</button>
+              <button type="button" id="clear-log-btn" class="btn btn-ghost btn-sm">Clear</button>
+            </span>
+          </summary>
+          <pre id="log-output" class="log-output" aria-live="off"></pre>
+        </details>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <strong>Out of scope:</strong> OTA firmware updates, factory reset, custom parametric EQ writes, call-mode gestures, and unverified opcodes are intentionally omitted.
+      </p>
+      <p>
+        <a href="https://github.com/BruninTech/LegacyQCY/tree/main" target="_blank" rel="noopener noreferrer">LegacyQCY (iOS 7 main)</a> ·
+        Protocol &amp; EQ tables derived from
+        <a href="https://github.com/allansomensi/qcyx" target="_blank" rel="noopener noreferrer">allansomensi/qcyx</a> (MIT),
+        <a href="https://github.com/hui1601/QuickyAndroid" target="_blank" rel="noopener noreferrer">QuickyAndroid</a>, and
+        <a href="https://github.com/sekullar/QCUi" target="_blank" rel="noopener noreferrer">QCUi</a>.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
