@@ -10,6 +10,7 @@
 
 - `main` (this branch): **iOS 7 client** (`QCY Buds` — QCY MeloBuds Pro, jailbroken iPhone 4s on iOS 7.1.2).
 - `rt81`: **Windows RT 8.1 client** (`QcyWinRT` — Surface RT `ARM`) — **⚠️ Does not work on hardware.** Windows 8.1 requires OS-level BLE SMP pairing (`BTHLE`) and cannot connect to `A001` unbonded, whereas MeloBuds Pro only pair over Classic BR/EDR (`BTHENUM`). Archived for reference; could potentially be adapted to UWP (`BluetoothLEAdvertisementWatcher` + `BluetoothLEDevice.FromBluetoothAddressAsync`) for **Windows 10 build 15035** (`ARM32`) on Surface RT.
+- [`web`](https://github.com/BruninTech/LegacyQCY/tree/web): **Web Bluetooth client** (`LegacyQCY Web` — standalone static HTML/CSS/ES6+ JS with zero backend or build step; works in Chrome/Edge/Brave/Opera over HTTPS on desktop/Android and Bluefy on iOS).
 - Other platforms: **planned** (will live on their own branches).
 
 ---
