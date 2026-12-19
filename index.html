@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>LegacyQCY Web — MeloBuds Pro Web Bluetooth Client</title>
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="protocol.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20261219b">
+  <script defer src="protocol.js?v=20261219b"></script>
+  <script defer src="app.js?v=20261219b"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -62,7 +62,7 @@
             </select>
           </div>
           <p class="picker-note">
-            Under the default <code>0x521C</code> / <code>0xA001</code> filter, earbuds appear as <code>QCY MeloBuds Pro</code> (when paired with the OS) or <code>Unknown or Unsupported Device (MAC)</code> (when unpaired). On Linux/BlueZ, if the <code>- Paired</code> entry fails with <code>Service A001 Not Found</code>, BlueZ is reusing the Classic audio connection instead of BLE GATT — disconnect the earbuds from Linux Bluetooth audio (or unpair temporarily) before clicking Connect.
+            Under the default <code>0x521C</code> / <code>0xA001</code> filter, MeloBuds Pro's BLE endpoint appears as <code>Unknown or Unsupported Device (MAC)</code> (a separate BLE address from <code>QCY MeloBuds Pro - Paired</code>, which is Classic BR/EDR audio without <code>0xA001</code>). If nothing appears, put the earbuds back in the case and take them out to wake BLE advertising, and disconnect any phone/QCY app holding the BLE link.
           </p>
           <div id="connect-hint" class="connect-hint" role="status" hidden></div>
         </div>

@@ -128,7 +128,7 @@
       this._renderTouchRows();
       this._bindEvents();
 
-      this.appendLog('LegacyQCY Web initialized (standalone Web Bluetooth client)');
+      this.appendLog('LegacyQCY Web v1.2 initialized (standalone Web Bluetooth client)');
       if (this.backupStore.hasCompleteBackup) {
         this.appendLog(
           `Existing initial backup loaded from localStorage (000B=${this.backupStore.savedEQData.length}B, 000D=${this.backupStore.savedTouchData.length}B)`
@@ -719,10 +719,10 @@
             );
             if (missingA001) {
               this._showConnectHint('Selected device does not expose GATT service 0xA001:', [
-                'On Linux/BlueZ, a "- Paired" entry already connected for Classic audio (A2DP/HFP) often returns 0 BLE GATT services in Chrome/Brave.',
-                'Disconnect QCY MeloBuds Pro from Linux Bluetooth audio (or temporarily remove/unpair in Bluetooth settings / bluetoothctl), keep earbuds out of the case, and click Connect again so BlueZ opens a fresh BLE GATT link.',
-                'Ensure no phone or QCY mobile app is actively holding the BLE connection.',
-                'You can verify what BlueZ exposes to the browser at chrome://bluetooth-internals/#devices (or brave://bluetooth-internals/#devices), or test from Chrome/Brave on Android, macOS, or Windows.',
+                '"QCY MeloBuds Pro - Paired" is the Classic BR/EDR audio address (exposes 0x7033/0x7034, not 0xA001).',
+                'Use the default "QCY BLE (Manufacturer 0x521C / Service 0xA001)" filter and select the separate BLE entry (shown as "Unknown or Unsupported Device (MAC)").',
+                'If no device appears under the 0x521C filter, the earbuds are not currently advertising BLE: put them in the case briefly and take them back out, and make sure no phone / QCY app is connected over BLE.',
+                'You can verify when the 0x521C BLE entry is advertising at brave://bluetooth-internals/#devices or chrome://bluetooth-internals/#devices.',
               ]);
             }
             this._renderAll();
