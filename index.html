@@ -62,7 +62,7 @@
             </select>
           </div>
           <p class="picker-note">
-            MeloBuds Pro's BLE control endpoint often advertises <strong>no name</strong> (shown as <code>Unknown or Unsupported Device (MAC)</code>) and uses manufacturer ID <code>0x521C</code>. Do <strong>not</strong> select <code>QCY MeloBuds Pro - Paired</code> — that is Classic BR/EDR audio without GATT service <code>0xA001</code>.
+            Under the default <code>0x521C</code> / <code>0xA001</code> filter, earbuds appear as <code>QCY MeloBuds Pro</code> (when paired with the OS) or <code>Unknown or Unsupported Device (MAC)</code> (when unpaired). On Linux/BlueZ, if the <code>- Paired</code> entry fails with <code>Service A001 Not Found</code>, BlueZ is reusing the Classic audio connection instead of BLE GATT — disconnect the earbuds from Linux Bluetooth audio (or unpair temporarily) before clicking Connect.
           </p>
           <div id="connect-hint" class="connect-hint" role="status" hidden></div>
         </div>

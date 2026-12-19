@@ -719,10 +719,10 @@
             );
             if (missingA001) {
               this._showConnectHint('Selected device does not expose GATT service 0xA001:', [
-                'Do not pick "QCY MeloBuds Pro - Paired" — that is Classic Bluetooth (BR/EDR) audio without GATT service 0xA001.',
-                'Use the default "QCY BLE (Manufacturer 0x521C / Service 0xA001)" filter and pick the BLE entry (often shown as "Unknown or Unsupported Device (MAC)").',
-                'Take the earbuds out of the case and ensure the QCY mobile app is not holding the BLE connection.',
-                'On Linux/BlueZ, if the BLE endpoint still does not appear, briefly disconnect Classic audio or verify BlueZ BLE scanning / experimental features are active.',
+                'On Linux/BlueZ, a "- Paired" entry already connected for Classic audio (A2DP/HFP) often returns 0 BLE GATT services in Chrome/Brave.',
+                'Disconnect QCY MeloBuds Pro from Linux Bluetooth audio (or temporarily remove/unpair in Bluetooth settings / bluetoothctl), keep earbuds out of the case, and click Connect again so BlueZ opens a fresh BLE GATT link.',
+                'Ensure no phone or QCY mobile app is actively holding the BLE connection.',
+                'You can verify what BlueZ exposes to the browser at chrome://bluetooth-internals/#devices (or brave://bluetooth-internals/#devices), or test from Chrome/Brave on Android, macOS, or Windows.',
               ]);
             }
             this._renderAll();
