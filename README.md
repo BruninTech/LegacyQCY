@@ -2,6 +2,8 @@
 
 **This branch (`web`) is the standalone static Web Bluetooth client** (`LegacyQCY Web`): an unofficial, zero-backend, zero-build companion web app for **QCY MeloBuds Pro**, built in pure static HTML, CSS, and vanilla ES6+ JavaScript (`index.html`, `styles.css`, `protocol.js`, `app.js`).
 
+> **Live Release:** Hosted at **[https://brunintech.qzz.io/qcy/](https://brunintech.qzz.io/qcy/)**.
+
 > **Disclaimer:** This is an unofficial, experimental proof of concept. It is **not** affiliated with, endorsed by, or supported by QCY. It sends raw Bluetooth Low Energy (BLE) commands directly to your earbuds — **use at your own risk**.
 
 ---
@@ -26,7 +28,7 @@ Web Bluetooth (`navigator.bluetooth`) requires a **secure context (HTTPS)** (or 
 
 ## Hosting & Local Usage
 
-There is **no npm, bundler, or build step**. Any static HTTPS host (such as `brunintech.qzz.io` or GitHub Pages) can serve the files directly from the root of this `web` branch:
+There is **no npm, bundler, or build step**. Any static HTTPS host (such as [brunintech.qzz.io/qcy/](https://brunintech.qzz.io/qcy/) or GitHub Pages) can serve the files directly from the root of this `web` branch:
 
 - `index.html`
 - `styles.css`
