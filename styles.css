@@ -305,13 +305,64 @@ h2 {
   gap: 0.6rem;
 }
 
-.checkbox-label {
-  display: inline-flex;
+.picker-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5rem 0.7rem;
+}
+
+.picker-label {
   font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.picker-select {
+  flex: 1 1 260px;
+  max-width: 100%;
+  padding: 0.42rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+.picker-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.picker-note {
+  margin: 0;
+  font-size: 0.82rem;
   color: var(--text-muted);
-  cursor: pointer;
+}
+
+.connect-hint {
+  margin: 0.1rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.connect-hint strong {
+  color: var(--warn);
+}
+
+.connect-hint ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.connect-hint li {
+  margin: 0.15rem 0;
 }
 
 .telemetry-grid {

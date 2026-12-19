@@ -8,6 +8,8 @@
 
   const {
     CONSTANTS,
+    PICKER_MODE,
+    buildRequestDeviceOptions,
     toUint8Array,
     hexByte,
     bytesToHex,
@@ -146,7 +148,8 @@
         'connect-btn',
         'disconnect-btn',
         'refresh-btn',
-        'show-all-devices',
+        'picker-mode',
+        'connect-hint',
         'connection-badge',
         'device-name',
         'connection-status',
@@ -489,27 +492,51 @@
       }
     }
 
+    _clearConnectHint() {
+      const el = this.dom['connect-hint'];
+      if (!el) return;
+      el.hidden = true;
+      el.textContent = '';
+    }
+
+    _showConnectHint(heading, bullets) {
+      const el = this.dom['connect-hint'];
+      if (!el) return;
+      el.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = heading;
+      el.appendChild(strong);
+      if (Array.isArray(bullets) && bullets.length > 0) {
+        const ul = document.createElement('ul');
+        for (const text of bullets) {
+          const li = document.createElement('li');
+          li.textContent = text;
+          ul.appendChild(li);
+        }
+        el.appendChild(ul);
+      }
+      el.hidden = false;
+    }
+
+    _describePickerMode(mode) {
+      if (mode === PICKER_MODE.NAME_PREFIX) {
+        return 'namePrefix="QCY", optionalServices=[A001, 7033, A002]';
+      }
+      if (mode === PICKER_MODE.ALL_DEVICES) {
+        return 'acceptAllDevices=true, optionalServices=[A001, 7033, A002]';
+      }
+      return 'manufacturerData=[0x521C, 0x522C] or service=[A001], optionalServices=[A001, 7033, A002]';
+    }
+
     async connect() {
       if (!this.isSupported || this.isConnecting) {
         return;
       }
 
-      const showAll = Boolean(this.dom['show-all-devices'] && this.dom['show-all-devices'].checked);
-      const requestOptions = showAll
-        ? {
-            acceptAllDevices: true,
-            optionalServices: [...CONSTANTS.OPTIONAL_SERVICES],
-          }
-        : {
-            filters: [{ namePrefix: 'QCY' }],
-            optionalServices: [...CONSTANTS.OPTIONAL_SERVICES],
-          };
+      const pickerMode = (this.dom['picker-mode'] && this.dom['picker-mode'].value) || PICKER_MODE.QCY_BLE;
+      const requestOptions = buildRequestDeviceOptions(pickerMode);
 
-      this.appendLog(
-        showAll
-          ? 'Opening BLE device picker (acceptAllDevices=true, optionalServices=[A001, 7033, A002])'
-          : 'Opening BLE device picker (namePrefix="QCY", optionalServices=[A001, 7033, A002])'
-      );
+      this.appendLog(`Opening BLE device picker (${this._describePickerMode(pickerMode)})`);
 
       let selectedDevice;
       try {
@@ -519,11 +546,26 @@
           this.appendLog('Device picker cancelled by user');
           return;
         }
-        this.appendLog(`Device picker error: ${err && err.message ? err.message : err}`);
+        const errMsg = err && err.message ? err.message : String(err);
+        this.appendLog(`Device picker error: ${errMsg}`);
+        if (pickerMode === PICKER_MODE.QCY_BLE && err && err.name === 'TypeError') {
+          if (this.dom['picker-mode']) {
+            this.dom['picker-mode'].value = PICKER_MODE.NAME_PREFIX;
+          }
+          this.connectionStatusText = 'Filter unsupported — fallback selected';
+          this._showConnectHint('Browser does not support manufacturerData filter:', [
+            'Switched Device picker filter to Name starts with "QCY" automatically.',
+            'Click "Connect QCY Earbuds" again to retry with the fallback filter.',
+          ]);
+          this._renderAll();
+          return;
+        }
         this.connectionStatusText = 'Picker failed';
         this._renderAll();
         return;
       }
+
+      this._clearConnectHint();
 
       if (this.device && this.device !== selectedDevice && this.device.gatt && this.device.gatt.connected) {
         this.userInitiatedDisconnect = true;
@@ -544,7 +586,7 @@
       this._clearSessionState();
       this._renderAll();
 
-      const maxAttempts = CONSTANTS.CONNECT_MAX_RETRIES + 1;
+      let maxAttempts = CONSTANTS.CONNECT_MAX_RETRIES + 1;
       for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
         if (this.userInitiatedDisconnect || this.connectSessionToken !== sessionToken) {
           this.isConnecting = false;
@@ -556,12 +598,15 @@
         this.connectionStatusText =
           attempt === 0
             ? 'Connecting...'
-            : `Retrying (${attempt}/${CONSTANTS.CONNECT_MAX_RETRIES})...`;
+            : `Retrying (${attempt}/${Math.max(1, maxAttempts - 1)})...`;
         this._renderAll();
 
         this.appendLog(
           `Connecting to "${this.device.name || '<Unnamed>'}" (id=${this.device.id}, attempt ${attempt + 1}/${maxAttempts})...`
         );
+
+        let missingA001WithNoServices = false;
+        let missingA001 = false;
 
         try {
           this.server = await this.device.gatt.connect();
@@ -606,6 +651,7 @@
             }
           }
 
+          this._clearConnectHint();
           this.isConnecting = false;
           this.isGATTReady = true;
           this.connectionStatusText = 'Connected';
@@ -623,23 +669,62 @@
           const msg = err && err.message ? err.message : String(err);
           this.appendLog(`Connect/GATT attempt ${attempt + 1} failed: ${msg}`);
 
+          if ((err && err.name === 'NotFoundError') || /No Services/i.test(msg)) {
+            missingA001 = true;
+            if (this.server && this.server.connected) {
+              try {
+                const services = await this.server.getPrimaryServices();
+                if (services.length === 0) {
+                  this.appendLog('Diagnostic: Device exposes 0 accessible GATT services (likely Classic BR/EDR Paired entry).');
+                  missingA001WithNoServices = true;
+                } else {
+                  const list = services.map((s) => formatUUID(s.uuid)).join(', ');
+                  this.appendLog(`Diagnostic: Accessible GATT services on device (${services.length}): [${list}]`);
+                }
+              } catch (diagErr) {
+                const diagMsg = diagErr && diagErr.message ? diagErr.message : String(diagErr);
+                this.appendLog(`Diagnostic: getPrimaryServices() returned: ${diagMsg}`);
+                if (/No Services/i.test(diagMsg)) {
+                  missingA001WithNoServices = true;
+                }
+              }
+            }
+            if (missingA001WithNoServices && maxAttempts > 2) {
+              maxAttempts = 2;
+            }
+          }
+
           if (this.device && this.device.gatt && this.device.gatt.connected) {
             try {
               this.device.gatt.disconnect();
             } catch (_) {}
           }
 
-          if (attempt < CONSTANTS.CONNECT_MAX_RETRIES && !this.userInitiatedDisconnect) {
+          if (attempt < maxAttempts - 1 && !this.userInitiatedDisconnect) {
             const delayMs = CONSTANTS.CONNECT_RETRY_DELAYS_MS[attempt] || 2000;
             this.appendLog(
-              `Scheduling retry ${attempt + 1}/${CONSTANTS.CONNECT_MAX_RETRIES} in ${(delayMs / 1000).toFixed(1)}s`
+              `Scheduling retry ${attempt + 1}/${maxAttempts - 1} in ${(delayMs / 1000).toFixed(1)}s`
             );
             await sleep(delayMs);
           } else {
             this.isConnecting = false;
             this.isGATTReady = false;
-            this.connectionStatusText = 'Connection Failed';
-            this.appendLog(`Exhausted ${CONSTANTS.CONNECT_MAX_RETRIES} retry attempts`);
+            this.connectionStatusText = missingA001
+              ? 'Service A001 Not Found'
+              : 'Connection Failed';
+            this.appendLog(
+              missingA001WithNoServices
+                ? 'Stopped retrying: selected device exposes 0 GATT services.'
+                : `Exhausted ${Math.max(1, maxAttempts - 1)} retry attempt(s)`
+            );
+            if (missingA001) {
+              this._showConnectHint('Selected device does not expose GATT service 0xA001:', [
+                'Do not pick "QCY MeloBuds Pro - Paired" — that is Classic Bluetooth (BR/EDR) audio without GATT service 0xA001.',
+                'Use the default "QCY BLE (Manufacturer 0x521C / Service 0xA001)" filter and pick the BLE entry (often shown as "Unknown or Unsupported Device (MAC)").',
+                'Take the earbuds out of the case and ensure the QCY mobile app is not holding the BLE connection.',
+                'On Linux/BlueZ, if the BLE endpoint still does not appear, briefly disconnect Classic audio or verify BlueZ BLE scanning / experimental features are active.',
+              ]);
+            }
             this._renderAll();
             return;
           }

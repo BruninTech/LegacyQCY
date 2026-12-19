@@ -889,8 +889,40 @@
     }
   }
 
+  const PICKER_MODE = Object.freeze({
+    QCY_BLE: 'qcy-ble',
+    NAME_PREFIX: 'name-prefix',
+    ALL_DEVICES: 'all',
+  });
+
+  function buildRequestDeviceOptions(mode) {
+    const selectedMode = mode || PICKER_MODE.QCY_BLE;
+    if (selectedMode === PICKER_MODE.NAME_PREFIX) {
+      return {
+        filters: [{ namePrefix: 'QCY' }],
+        optionalServices: [...CONSTANTS.OPTIONAL_SERVICES],
+      };
+    }
+    if (selectedMode === PICKER_MODE.ALL_DEVICES) {
+      return {
+        acceptAllDevices: true,
+        optionalServices: [...CONSTANTS.OPTIONAL_SERVICES],
+      };
+    }
+    return {
+      filters: [
+        { manufacturerData: [{ companyIdentifier: CONSTANTS.MANUFACTURER_ID_PRIMARY }] },
+        { manufacturerData: [{ companyIdentifier: CONSTANTS.MANUFACTURER_ID_ALTERNATE }] },
+        { services: [CONSTANTS.SERVICE_PRIMARY] },
+      ],
+      optionalServices: [...CONSTANTS.OPTIONAL_SERVICES],
+    };
+  }
+
   const QCYProtocol = Object.freeze({
     CONSTANTS,
+    PICKER_MODE,
+    buildRequestDeviceOptions,
     toUint8Array,
     hexByte,
     bytesToHex,

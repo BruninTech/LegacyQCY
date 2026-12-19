@@ -44,7 +44,7 @@ python3 -m http.server 8000
 
 ## Features & Safety Invariants
 
-- **Device Picker (`navigator.bluetooth.requestDevice`)**: Filters by `namePrefix: 'QCY'` by default (since MeloBuds Pro do not always include `0xA001` in the advertising packet), with a **"Show all BLE devices"** fallback toggle (`acceptAllDevices: true`) and `optionalServices: [0xa001, 0x7033, 0xa002]`.
+- **Device Picker (`navigator.bluetooth.requestDevice`)**: Defaults to filtering by **Manufacturer Data** company ID `0x521C` (alternate `0x522C`) or service `0xA001` (with `optionalServices: [0xa001, 0x7033, 0xa002]`). Fallback picker options support `namePrefix: 'QCY'` (for older browsers/Bluefy lacking `manufacturerData` filter support) and `acceptAllDevices: true`. If a selected device lacks `0xA001`, the client logs its accessible GATT services via `getPrimaryServices()` and shows targeted troubleshooting guidance.
 - **Battery (`0xA001 / 0x0008`)**: Reads and subscribes to live notifications for `[L, R, Case]` (`bit 7` = charging flag, `0x00` = `—`).
 - **Firmware Version (`0xA001 / 0x0007`)**: Reads and formats left/right firmware versions (`major.minor.patch`).
 - **Noise Control (`0x17` / `0x28` via `0x1001` & `0x1002`)**: Reads initial active mode from `0x1002` on connect and switches between **ANC (Adaptive)** (`FF 05 17 03 01 05 00`), **Transparency (Vocal)** (`FF 05 17 03 03 02 00`), and **Off (Normal)** (`FF 05 17 03 02 00 00`). Only updates the active UI state after receiving `0x28 = 0x01` on `0x1002`, with a 10s watchdog that re-reads `0x1002` on echo-only timeouts.
@@ -58,6 +58,7 @@ python3 -m http.server 8000
 
 ## Known Quirks
 
+- **Classic BR/EDR `Paired` vs unnamed BLE endpoint**: QCY MeloBuds Pro expose two separate Bluetooth identities on desktop/Linux: `QCY MeloBuds Pro - Paired` is the **Classic Bluetooth (BR/EDR)** audio endpoint (0 GATT services; fails with `No Services matching UUID 0000a001-...`), while the **BLE** control endpoint typically advertises **no Local Name** (displayed by Chrome/Brave as `Unknown or Unsupported Device (MAC)`) and identifies itself via manufacturer ID `0x521C`. Use the default **QCY BLE (`0x521C` / `0xA001`)** picker filter and select the BLE entry; keep earbuds out of the case and ensure the QCY mobile app isn't holding the BLE link. On Linux/BlueZ, if the BLE entry doesn't appear, briefly disconnect Classic audio or verify BlueZ BLE scanning / experimental features are active.
 - **`0x00` battery bytes**: `A001/0008` reports `0x00` for an unavailable slot (`—`) rather than `0%`.
 - **`A001/000B` does not track active EQ preset**: Reading `000B` returns the same 11-byte baseline before and after `0x22` writes, so the web client stores `"last sent"` in `localStorage`.
 - **`0x22` EQ writes produce no reply**: The 147-byte unsplit write changes the audio profile without emitting a notification on `0x1002`.
